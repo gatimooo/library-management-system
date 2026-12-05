@@ -16,6 +16,7 @@ model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   name      String
+  password  String
   role      Role     @default(PATRON)
   createdAt DateTime @default(now())
   reviews   Review[]
@@ -32,8 +33,11 @@ model Book {
   id              Int      @id @default(autoincrement())
   title           String
   author          String
+  isbn            String   @unique
+  coverImage      String?
   publishedYear   Int?
-  copiesAvailable Int      @default(1)
+  totalCopies     Int
+  copiesAvailable Int
   genreId         Int
   genre           Genre    @relation(fields: [genreId], references: [id])
   reviews         Review[]
@@ -42,7 +46,6 @@ model Book {
   @@index([genreId])
 }
 
-// Stretch: Review model
 model Review {
   id        Int      @id @default(autoincrement())
   rating    Int
@@ -53,5 +56,5 @@ model Review {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
-  @@unique([bookId, userId]) // one review per user per book
+  @@unique([bookId, userId])
 }

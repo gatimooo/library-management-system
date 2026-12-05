@@ -46,3 +46,16 @@ the structure has to be defined up front and changed through migrations. In a
 document DB I could have embedded the genre in each book and changed the shape
 later. With Prisma, the schema is the source of truth and relations are
 enforced for me, which felt stricter but safer.
+
+## API (Week 2)
+
+Seeded accounts: librarian@library.test / Librarian123!, patron@library.test / Patron123!
+
+Auth: POST /auth/register (always creates a PATRON), POST /auth/login (returns a JWT).
+
+Genres: GET /genres, GET /genres/:id, POST, PATCH, DELETE (writes need LIBRARIAN).
+
+Books: GET /books?genreId=&search=&page=&limit= (public), GET /books/:id,
+POST, PATCH, DELETE (need LIBRARIAN). Send the token as "Authorization: Bearer <token>".
+
+A Postman collection with every endpoint is in docs/postman_collection.json.

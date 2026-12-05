@@ -1,6 +1,24 @@
 import { PrismaClient, Role } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
+
+const book = (
+  title: string,
+  author: string,
+  isbn: string,
+  publishedYear: number,
+  totalCopies: number,
+  genreId: number,
+) => ({
+  title,
+  author,
+  isbn,
+  publishedYear,
+  totalCopies,
+  copiesAvailable: totalCopies,
+  genreId,
+});
 
 async function main() {
   await prisma.review.deleteMany();
@@ -23,33 +41,43 @@ async function main() {
 
   await prisma.book.createMany({
     data: [
-      { title: 'To Kill a Mockingbird', author: 'Harper Lee', publishedYear: 1960, copiesAvailable: 3, genreId: fiction.id },
-      { title: '1984', author: 'George Orwell', publishedYear: 1949, copiesAvailable: 4, genreId: fiction.id },
-      { title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', publishedYear: 1925, copiesAvailable: 2, genreId: fiction.id },
-      { title: 'Things Fall Apart', author: 'Chinua Achebe', publishedYear: 1958, copiesAvailable: 3, genreId: fiction.id },
+      book('To Kill a Mockingbird', 'Harper Lee', '9780061120084', 1960, 3, fiction.id),
+      book('1984', 'George Orwell', '9780451524935', 1949, 4, fiction.id),
+      book('The Great Gatsby', 'F. Scott Fitzgerald', '9780743273565', 1925, 2, fiction.id),
+      book('Things Fall Apart', 'Chinua Achebe', '9780385474542', 1958, 3, fiction.id),
 
-      { title: 'Dune', author: 'Frank Herbert', publishedYear: 1965, copiesAvailable: 3, genreId: scifi.id },
-      { title: 'Neuromancer', author: 'William Gibson', publishedYear: 1984, copiesAvailable: 2, genreId: scifi.id },
-      { title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', publishedYear: 1969, copiesAvailable: 2, genreId: scifi.id },
-      { title: 'Foundation', author: 'Isaac Asimov', publishedYear: 1951, copiesAvailable: 3, genreId: scifi.id },
+      book('Dune', 'Frank Herbert', '9780441013593', 1965, 3, scifi.id),
+      book('Neuromancer', 'William Gibson', '9780441569595', 1984, 2, scifi.id),
+      book('The Left Hand of Darkness', 'Ursula K. Le Guin', '9780441478125', 1969, 2, scifi.id),
+      book('Foundation', 'Isaac Asimov', '9780553293357', 1951, 3, scifi.id),
 
-      { title: 'Sapiens', author: 'Yuval Noah Harari', publishedYear: 2011, copiesAvailable: 5, genreId: nonfiction.id },
-      { title: 'Educated', author: 'Tara Westover', publishedYear: 2018, copiesAvailable: 2, genreId: nonfiction.id },
-      { title: 'The Immortal Life of Henrietta Lacks', author: 'Rebecca Skloot', publishedYear: 2010, copiesAvailable: 2, genreId: nonfiction.id },
-      { title: 'Atomic Habits', author: 'James Clear', publishedYear: 2018, copiesAvailable: 4, genreId: nonfiction.id },
+      book('Sapiens', 'Yuval Noah Harari', '9780062316110', 2011, 5, nonfiction.id),
+      book('Educated', 'Tara Westover', '9780399590504', 2018, 2, nonfiction.id),
+      book('The Immortal Life of Henrietta Lacks', 'Rebecca Skloot', '9781400052189', 2010, 2, nonfiction.id),
+      book('Atomic Habits', 'James Clear', '9780735211292', 2018, 4, nonfiction.id),
 
-      { title: 'The Hobbit', author: 'J.R.R. Tolkien', publishedYear: 1937, copiesAvailable: 4, genreId: fantasy.id },
-      { title: "Harry Potter and the Philosopher's Stone", author: 'J.K. Rowling', publishedYear: 1997, copiesAvailable: 5, genreId: fantasy.id },
-      { title: 'A Wizard of Earthsea', author: 'Ursula K. Le Guin', publishedYear: 1968, copiesAvailable: 2, genreId: fantasy.id },
-      { title: 'The Name of the Wind', author: 'Patrick Rothfuss', publishedYear: 2007, copiesAvailable: 3, genreId: fantasy.id },
+      book('The Hobbit', 'J.R.R. Tolkien', '9780547928227', 1937, 4, fantasy.id),
+      book("Harry Potter and the Philosopher's Stone", 'J.K. Rowling', '9780747532699', 1997, 5, fantasy.id),
+      book('A Wizard of Earthsea', 'Ursula K. Le Guin', '9780547773742', 1968, 2, fantasy.id),
+      book('The Name of the Wind', 'Patrick Rothfuss', '9780756404741', 2007, 3, fantasy.id),
     ],
   });
 
   const patron = await prisma.user.create({
-    data: { email: 'patron@library.test', name: 'Pat Reader', role: Role.PATRON },
+    data: {
+      email: 'patron@library.test',
+      name: 'Pat Reader',
+      password: await bcrypt.hash('Patron123!', 10),
+      role: Role.PATRON,
+    },
   });
   await prisma.user.create({
-    data: { email: 'librarian@library.test', name: 'Lee Brarian', role: Role.LIBRARIAN },
+    data: {
+      email: 'librarian@library.test',
+      name: 'Lee Brarian',
+      password: await bcrypt.hash('Librarian123!', 10),
+      role: Role.LIBRARIAN,
+    },
   });
 
   const dune = await prisma.book.findFirstOrThrow({ where: { title: 'Dune' } });
@@ -57,7 +85,7 @@ async function main() {
     data: { bookId: dune.id, userId: patron.id, rating: 5, comment: 'A masterpiece.' },
   });
 
-  console.log('Seed complete: 4 genres, 16 books, 2 users, 1 review');
+  console.log('Seed complete: 4 genres, 16 books, 2 users (1 librarian), 1 review');
 }
 
 main()
