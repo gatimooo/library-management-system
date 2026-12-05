@@ -7,6 +7,7 @@ export default function HomePage() {
   const [search, setSearch] = useState('')
   const [genreId, setGenreId] = useState('')
   const [page, setPage] = useState(1)
+  const [sortBy, setSortBy] = useState('title')
   const [genres, setGenres] = useState([])
 
   useEffect(() => {
@@ -46,9 +47,20 @@ export default function HomePage() {
             </option>
           ))}
         </select>
+        <select
+          value={sortBy}
+          onChange={(e) => {
+            setSortBy(e.target.value)
+            setPage(1)
+          }}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2"
+        >
+          <option value="title">Sort by title</option>
+          <option value="author">Sort by author</option>
+        </select>
       </div>
 
-      <BookGrid genreId={genreId} search={search} page={page} onPageChange={setPage} />
+      <BookGrid genreId={genreId} search={search} sortBy={sortBy} page={page} onPageChange={setPage} />
     </div>
   )
 }

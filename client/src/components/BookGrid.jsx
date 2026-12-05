@@ -17,7 +17,7 @@ function SkeletonCard() {
   )
 }
 
-export default function BookGrid({ genreId, search, page, onPageChange }) {
+export default function BookGrid({ genreId, search, sortBy, page, onPageChange }) {
   const [books, setBooks] = useState([])
   const [meta, setMeta] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -33,6 +33,7 @@ export default function BookGrid({ genreId, search, page, onPageChange }) {
         params: {
           genreId: genreId || undefined,
           search: search || undefined,
+          sortBy,
           page,
           limit: LIMIT,
         },
@@ -54,7 +55,7 @@ export default function BookGrid({ genreId, search, page, onPageChange }) {
     return () => {
       cancelled = true
     }
-  }, [genreId, search, page])
+  }, [genreId, search, sortBy, page])
 
   if (loading) {
     return (

@@ -13,10 +13,15 @@ import { UpdateBookDto } from './dto/update-book.dto';
 export class BooksService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll(genreId?: string, search?: string, page?: string, limit?: string) {
+  async findAll(genreId?: string, search?: string, page?: string, limit?: string, sortBy?: string) {
     const pageNum = Math.max(1, Number(page) || 1);
     const take = Math.min(100, Math.max(1, Number(limit) || 10));
     const skip = (pageNum - 1) * take;
+
+    const orderBy: Prisma.BookOrderByWithRelationInput[] =
+      sortBy === 'author'
+        ? [{ author: 'asc' }, { title: 'asc' }]
+        : [{ title: 'asc' }];
 
     const where: Prisma.BookWhereInput = {
       ...(genreId && { genreId: Number(genreId) }),
@@ -32,7 +37,7 @@ export class BooksService {
       this.prisma.book.findMany({
         where,
         include: { genre: true },
-        orderBy: { title: 'asc' },
+        orderBy,
         skip,
         take,
       }),
