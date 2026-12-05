@@ -21,10 +21,13 @@ const book = (
 });
 
 async function main() {
+  await prisma.booking.deleteMany();
+  await prisma.borrowRequest.deleteMany();
   await prisma.review.deleteMany();
   await prisma.book.deleteMany();
   await prisma.genre.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.space.deleteMany();
 
   const fiction = await prisma.genre.create({
     data: { name: 'Fiction', description: 'Novels and short stories' },
@@ -85,7 +88,16 @@ async function main() {
     data: { bookId: dune.id, userId: patron.id, rating: 5, comment: 'A masterpiece.' },
   });
 
-  console.log('Seed complete: 4 genres, 16 books, 2 users (1 librarian), 1 review');
+  await prisma.space.createMany({
+    data: [
+      { name: 'Room A', capacity: 4 },
+      { name: 'Room B', capacity: 6 },
+      { name: 'Quiet Study Pod', capacity: 1 },
+      { name: 'Group Room C', capacity: 10 },
+    ],
+  });
+
+  console.log('Seed complete: 4 genres, 16 books, 2 users (1 librarian), 1 review, 4 spaces');
 }
 
 main()

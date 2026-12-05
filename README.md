@@ -76,3 +76,18 @@ Features: book grid, genre filter, debounced search, pagination, book detail pag
 - `ProtectedRoute`: redirects to `/login` when there is no token. This is a UX convenience
   only; the NestJS `JwtAuthGuard` is the real security boundary.
 - Space booking form UI at `/book-space` (backend arrives next week).
+
+## Week 5: Borrow requests, bookings and fines
+
+- **Borrow lifecycle:** REQUESTED -> APPROVED -> BORROWED -> RETURNED (or CANCELLED; late
+  BORROWED requests become OVERDUE). Illegal status jumps return 409. `bookTitle` and
+  `bookAuthor` are snapshotted onto each request so history survives catalog edits.
+- **Fines:** computed on the server by `calculateFine` (`api/src/borrow-requests/fine-calculator.ts`)
+  from the stored due date when a book is returned. Any client-sent `fineAmount` is ignored.
+  Unit tests: `cd api && npm test`.
+- **Bookings:** `POST /bookings` rejects overlapping CONFIRMED bookings for the same space
+  with 409 (existing start < new end AND existing end > new start).
+- **Endpoints:** `POST /borrow-requests`, `GET /borrow-requests/mine`, `PATCH /borrow-requests/:id`
+  (librarian), `POST /bookings`, `GET /bookings/mine`, `GET /spaces`, and librarian-only
+  `GET /admin/borrow-requests`, `PATCH /admin/borrow-requests/:id`, `GET /admin/bookings`.
+- After pulling this week's changes run `npx prisma migrate dev` and `npx prisma db seed`.
