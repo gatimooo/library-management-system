@@ -59,3 +59,10 @@ Books: GET /books?genreId=&search=&page=&limit= (public), GET /books/:id,
 POST, PATCH, DELETE (need LIBRARIAN). Send the token as "Authorization: Bearer <token>".
 
 A Postman collection with every endpoint is in docs/postman_collection.json.
+
+## Frontend (Week 3)
+
+React + Vite + Tailwind catalog in `client/`. Copy `client/.env.example` to
+`client/.env` and set `VITE_API_URL` to your API. Run with
+`cd client && npm install && npm run dev` (API must be running on port 3000).
+Features: book grid, genre filter, debounced search, pagination, book detail page.

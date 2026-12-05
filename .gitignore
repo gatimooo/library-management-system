@@ -3,3 +3,6 @@ dist/
 .env
 api/.env
 *.log
+
+# client env is public config (VITE_ vars end up in the browser bundle)
+!client/.env
