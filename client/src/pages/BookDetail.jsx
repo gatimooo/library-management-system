@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
+import ReadingListButton from '../components/ReadingListButton'
 
 export default function BookDetail() {
   const { id } = useParams()
@@ -96,6 +97,10 @@ export default function BookDetail() {
               {available ? `${book.copiesAvailable} available` : 'All copies checked out'}
             </dd>
           </dl>
+
+          <div className="mt-6">
+            <ReadingListButton book={book} />
+          </div>
         </div>
       </div>
     </div>

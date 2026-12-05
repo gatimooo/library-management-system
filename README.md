@@ -66,3 +66,13 @@ React + Vite + Tailwind catalog in `client/`. Copy `client/.env.example` to
 `client/.env` and set `VITE_API_URL` to your API. Run with
 `cd client && npm install && npm run dev` (API must be running on port 3000).
 Features: book grid, genre filter, debounced search, pagination, book detail page.
+
+## Week 4: State, auth and protected routes
+
+- `ReadingListContext` (Context + `useReducer`): add / update status / remove / clear,
+  persisted to `localStorage` so the list survives a refresh.
+- `AuthContext`: stores the JWT from `/auth/login` and `/auth/register` in `localStorage`
+  and sends it as a Bearer token on every request.
+- `ProtectedRoute`: redirects to `/login` when there is no token. This is a UX convenience
+  only; the NestJS `JwtAuthGuard` is the real security boundary.
+- Space booking form UI at `/book-space` (backend arrives next week).
