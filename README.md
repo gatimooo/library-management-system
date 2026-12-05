@@ -91,3 +91,10 @@ Features: book grid, genre filter, debounced search, pagination, book detail pag
   (librarian), `POST /bookings`, `GET /bookings/mine`, `GET /spaces`, and librarian-only
   `GET /admin/borrow-requests`, `PATCH /admin/borrow-requests/:id`, `GET /admin/bookings`.
 - After pulling this week's changes run `npx prisma migrate dev` and `npx prisma db seed`.
+
+### Librarian (admin) routes
+
+All require a LIBRARIAN token (`JwtAuthGuard` + `RolesGuard`):
+`GET /borrow-requests`, `PATCH /borrow-requests/:id`, `GET /bookings`, and the
+equivalent `GET /admin/borrow-requests`, `PATCH /admin/borrow-requests/:id`,
+`GET /admin/bookings`. Patrons get 403.

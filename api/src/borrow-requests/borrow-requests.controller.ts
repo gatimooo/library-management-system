@@ -6,6 +6,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -22,24 +23,36 @@ type AuthedRequest = { user: { userId: number; role: string } };
 export class BorrowRequestsController {
   constructor(private borrowRequestsService: BorrowRequestsService) {}
 
+  // Patron: create a request
   @Post()
   @UseGuards(JwtAuthGuard)
   create(@Req() req: AuthedRequest, @Body() dto: CreateBorrowRequestDto) {
     return this.borrowRequestsService.create(req.user.userId, dto);
   }
 
+  // Librarian only: list every borrow request (optionally ?status=OVERDUE)
+  @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('LIBRARIAN')
+  findAll(@Query('status') status?: string) {
+    return this.borrowRequestsService.findAll(status);
+  }
+
+  // Patron: list my own requests
   @Get('mine')
   @UseGuards(JwtAuthGuard)
   findMine(@Req() req: AuthedRequest) {
     return this.borrowRequestsService.findMine(req.user.userId);
   }
 
+  // Patron: cancel my own request
   @Patch(':id/cancel')
   @UseGuards(JwtAuthGuard)
   cancel(@Param('id', ParseIntPipe) id: number, @Req() req: AuthedRequest) {
     return this.borrowRequestsService.cancel(id, req.user.userId);
   }
 
+  // Librarian only: update status (fine is computed on the server when returned)
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('LIBRARIAN')
