@@ -1,24 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import axios from 'axios'
+import getErrorMessage from '../utils/getErrorMessage'
 
-// Hardcoded for now; next week this list comes from the backend
-const SPACES = [
-  { id: '1', name: 'Room A (4 seats)' },
-  { id: '2', name: 'Room B (6 seats)' },
-  { id: '3', name: 'Quiet Study Pod (1 seat)' },
-  { id: '4', name: 'Group Room C (10 seats)' },
-]
-
+const API = import.meta.env.VITE_API_URL
 const EMPTY = { spaceId: '', date: '', startTime: '', endTime: '' }
 
 export default function SpaceBookingPage() {
+  const [spaces, setSpaces] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [error, setError] = useState(null)
   const [confirmation, setConfirmation] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
   const today = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
+
+  useEffect(() => {
+    axios
+      .get(`${API}/spaces`)
+      .then((res) => setSpaces(res.data))
+      .catch(() => setError('Could not load study spaces. Is the API running?'))
+  }, [])
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setConfirmation(null)
 
@@ -32,12 +37,27 @@ export default function SpaceBookingPage() {
     }
 
     setError(null)
-    const space = SPACES.find((s) => s.id === form.spaceId)
-    // Next week: POST this form state to the API instead of only confirming on screen
-    setConfirmation(
-      `Request captured: ${space.name} on ${form.date}, ${form.startTime}-${form.endTime}.`,
-    )
-    setForm(EMPTY)
+    setSubmitting(true)
+    try {
+      const res = await axios.post(`${API}/bookings`, {
+        spaceId: Number(form.spaceId),
+        date: form.date,
+        startTime: form.startTime,
+        endTime: form.endTime,
+      })
+      setConfirmation(
+        `Booked ${res.data.space.name} on ${form.date}, ${form.startTime}-${form.endTime}.`,
+      )
+      setForm(EMPTY)
+    } catch (err) {
+      setError(
+        err.response?.status === 401
+          ? 'Your session expired. Please log out and log in again.'
+          : getErrorMessage(err, 'Could not create the booking.'),
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const inputClass =
@@ -56,7 +76,10 @@ export default function SpaceBookingPage() {
         )}
         {confirmation && (
           <div role="status" className="rounded border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-            {confirmation}
+            {confirmation}{' '}
+            <Link to="/my-requests" className="underline">
+              View my bookings
+            </Link>
           </div>
         )}
 
@@ -66,9 +89,9 @@ export default function SpaceBookingPage() {
           </label>
           <select id="spaceId" name="spaceId" required value={form.spaceId} onChange={handleChange} className={inputClass}>
             <option value="">Select a study space</option>
-            {SPACES.map((s) => (
+            {spaces.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {s.name} ({s.capacity} {s.capacity === 1 ? 'seat' : 'seats'})
               </option>
             ))}
           </select>
@@ -96,8 +119,12 @@ export default function SpaceBookingPage() {
           </div>
         </div>
 
-        <button type="submit" className="w-full rounded bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700">
-          Request booking
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full rounded bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+        >
+          {submitting ? 'Booking...' : 'Request booking'}
         </button>
       </form>
     </div>
